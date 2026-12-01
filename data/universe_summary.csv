@@ -1,0 +1,20 @@
+Ticker,Category,Name,Start,End,Obs
+XLB,Sector,Materials,1998-12-22,2026-11-30,7027
+XLE,Sector,Energy,1998-12-22,2026-11-30,7027
+XLF,Sector,Financials,1998-12-22,2026-11-30,7027
+XLI,Sector,Industrials,1998-12-22,2026-11-30,7027
+XLK,Sector,Technology,1998-12-22,2026-11-30,7027
+XLP,Sector,Consumer Staples,1998-12-22,2026-11-30,7027
+XLU,Sector,Utilities,1998-12-22,2026-11-30,7027
+XLV,Sector,Health Care,1998-12-22,2026-11-30,7027
+XLY,Sector,Consumer Discretionary,1998-12-22,2026-11-30,7027
+XLRE,Sector,Real Estate,2015-10-08,2026-11-30,2802
+XLC,Sector,Communication Services,2018-06-19,2026-11-30,2124
+SHV,Bond,0-1Y Treasury (Cash Proxy),2007-01-11,2026-11-30,5003
+SHY,Bond,1-3Y Treasury,2002-07-30,2026-11-30,6124
+IEI,Bond,3-7Y Treasury,2007-01-11,2026-11-30,5003
+IEF,Bond,7-10Y Treasury,2002-07-30,2026-11-30,6124
+TLH,Bond,10-20Y Treasury,2007-01-11,2026-11-30,5003
+TLT,Bond,20+Y Treasury,2002-07-30,2026-11-30,6124
+SPY,Benchmark,S&P 500,1998-01-02,2026-11-30,7272
+AGG,Benchmark,US Aggregate Bond,2003-09-29,2026-11-30,5830
