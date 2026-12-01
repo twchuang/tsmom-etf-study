@@ -37,7 +37,18 @@ OUT_PNG = FIG_DIR / "08_top4_ew_rawrank_capital_flow_vs_spy.png"
 
 plt.rcParams.update(
     {
-        "font.sans-serif": ["PingFang TC", "Heiti TC", "Arial Unicode MS", "STHeiti", "DejaVu Sans"],
+        "font.sans-serif": [
+            "PingFang TC",
+            "Heiti TC",
+            "Microsoft JhengHei",
+            "Microsoft YaHei",
+            "Noto Sans CJK TC",
+            "Noto Sans TC",
+            "WenQuanYi Zen Hei",
+            "Arial Unicode MS",
+            "STHeiti",
+            "DejaVu Sans",
+        ],
         "axes.unicode_minus": False,
         "figure.dpi": 160,
         "savefig.dpi": 200,

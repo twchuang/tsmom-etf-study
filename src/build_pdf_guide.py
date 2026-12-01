@@ -9,7 +9,9 @@ headless Microsoft Edge (Chromium).
 from __future__ import annotations
 
 import base64
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +21,27 @@ DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
 OUT_HTML = DOCS_DIR / "_guide_source.html"
 OUT_PDF = DOCS_DIR / "Time_Series_Momentum_完整白話指南與回測報告.pdf"
-EDGE_BIN = "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
+
+
+def find_browser_bin() -> str:
+    candidates = [
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    ]
+    for path in candidates:
+        if Path(path).exists():
+            return path
+    for cmd_name in ("microsoft-edge", "msedge", "google-chrome", "chromium", "chromium-browser"):
+        found = shutil.which(cmd_name)
+        if found:
+            return found
+    raise FileNotFoundError(
+        "Could not locate Microsoft Edge or Google Chrome for headless PDF rendering."
+    )
 
 
 def img_b64(filename: str) -> str:
@@ -46,7 +68,7 @@ def build_html() -> str:
     margin: 14mm 14mm 15mm 14mm;
     @bottom-center {{
       content: "量化交易讀書會 — Time Series Momentum 白話指南與回測報告   |   第 " counter(page) " 頁";
-      font-family: "PingFang TC", "STHeiti", "Heiti TC", "Hiragino Sans GB", sans-serif;
+      font-family: "PingFang TC", "Microsoft JhengHei", "STHeiti", "Heiti TC", "Hiragino Sans GB", "Noto Sans CJK TC", sans-serif;
       font-size: 8pt;
       color: #64748b;
     }}
@@ -61,7 +83,7 @@ def build_html() -> str:
   }}
 
   body {{
-    font-family: "PingFang TC", "STHeiti", "Heiti TC", "Hiragino Sans GB", "Noto Sans TC", sans-serif;
+    font-family: "PingFang TC", "Microsoft JhengHei", "STHeiti", "Heiti TC", "Hiragino Sans GB", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
     font-size: 9.4pt;
     line-height: 1.56;
     color: #1e293b;
@@ -72,7 +94,7 @@ def build_html() -> str:
   }}
 
   code {{
-    font-family: "Menlo", "SFMono-Regular", monospace;
+    font-family: "Menlo", "SFMono-Regular", "Consolas", monospace;
     font-size: 8.3pt;
     background: #eef2ff;
     color: #1e3a8a;
@@ -403,14 +425,14 @@ def build_html() -> str:
     color: #f8fafc;
     border-radius: 6px;
     padding: 8px 12px;
-    font-family: "Menlo", "SFMono-Regular", monospace;
+    font-family: "Menlo", "SFMono-Regular", "Consolas", monospace;
     font-size: 8.5pt;
     margin: 6px 0 8px 0;
     text-align: center;
     break-inside: avoid;
   }}
   .formula-note {{
-    font-family: "PingFang TC", "STHeiti", sans-serif;
+    font-family: "PingFang TC", "Microsoft JhengHei", "STHeiti", "Noto Sans CJK TC", sans-serif;
     font-size: 7.8pt;
     color: #cbd5e1;
     margin-top: 4px;
@@ -896,20 +918,22 @@ def main() -> None:
     OUT_HTML.write_text(html, encoding="utf-8")
     print(f"Wrote HTML source to {OUT_HTML}")
 
-    cmd = [
-        EDGE_BIN,
-        "--headless",
-        "--disable-gpu",
-        "--no-sandbox",
-        "--user-data-dir=/tmp/edge_pdf_profile",
-        "--no-pdf-header-footer",
-        f"--print-to-pdf={OUT_PDF}",
-        OUT_HTML.as_uri(),
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        print("STDERR:", res.stderr)
-        raise RuntimeError(f"Edge PDF rendering failed with code {res.returncode}")
+    browser_bin = find_browser_bin()
+    with tempfile.TemporaryDirectory(prefix="edge_pdf_profile_") as profile_dir:
+        cmd = [
+            browser_bin,
+            "--headless",
+            "--disable-gpu",
+            "--no-sandbox",
+            f"--user-data-dir={profile_dir}",
+            "--no-pdf-header-footer",
+            f"--print-to-pdf={OUT_PDF}",
+            OUT_HTML.as_uri(),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            print("STDERR:", res.stderr)
+            raise RuntimeError(f"Browser PDF rendering failed with code {res.returncode}")
 
     OUT_HTML.unlink(missing_ok=True)
     size_kb = OUT_PDF.stat().st_size / 1024

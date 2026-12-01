@@ -7,9 +7,10 @@
 ## 專案結構
 
 ```text
-量化交易讀書會/
-├── README.md                                          # 本導覽文件
-├── pyproject.toml                                     # Python 3.12 / uv 環境設定
+tsmom-etf-study/
+├── README.md                                          # 本導覽文件與組員上手指南
+├── pyproject.toml                                     # Python 3.12 / uv 環境與套件設定
+├── uv.lock                                            # 鎖定套件版本（確保跨電腦環境一致）
 ├── paper/
 │   └── Moskowitz_Ooi_Pedersen_2012_Time_Series_Momentum.pdf  # 原始 JFE 2012 論文 PDF
 ├── docs/
@@ -23,22 +24,69 @@
 ├── src/
 │   ├── fetch_data.py                                  # 由 Yahoo Finance 下載最新歷史資料
 │   ├── tsmom_engine.py                                # 論文 Eq.(1)-(5) + Top-N 動能 + 5 種投組優化引擎
-│   └── run_experiments.py                             # 一鍵重現所有論文檢定、回測、敏感度與圖表
+│   ├── run_experiments.py                             # 一鍵重現所有論文檢定、回測、敏感度與圖表 (01–07)
+│   ├── plot_capital_flow.py                           # 產出 Top-4 策略資金流向與危機轉換對照圖 (08)
+│   └── build_pdf_guide.py                             # 自動編排產出 docs/ 白話指南 PDF
 └── results/
     ├── tables/                                        # 9 份完整 CSV 數據表（01–09）
-    └── figures/                                       # 7 張高解析度視覺化圖表（01–07）
+    └── figures/                                       # 8 張高解析度視覺化圖表（01–08）
 ```
 
 ---
 
-## 快速重現指令
+## 組員快速上手指南（Clone 後如何執行）
+
+本專案使用 [`uv`](https://docs.astral.sh/uv/) 管理環境並已附上 `uv.lock` 與 `data/` 歷史資料，**不需要手動安裝 Python 3.12 或逐一安裝套件**，照著以下 3 步即可完整重現所有數據與圖表：
+
+### 0. 安裝 `uv`（若電腦尚未安裝，只需執行一次）
+
+- **macOS / Linux**：
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  ```
+  *(macOS 亦可使用 `brew install uv`)*
+- **Windows (PowerShell)**：
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+
+### 1. 下載專案並一鍵建置環境
 
 ```bash
-# 1. （選用）更新最新 Yahoo Finance 歷史資料
+git clone https://github.com/twchuang/tsmom-etf-study.git
+cd tsmom-etf-study
+
+# 自動準備 Python 3.12 虛擬環境 (.venv) 並安裝鎖定版本的套件
+uv sync
+```
+
+### 2. 執行回測與產出圖表
+
+專案 `data/` 內已包含整理好的 ETF 與美債殖利率資料，可直接執行：
+
+```bash
+# 1. 執行完整論文重現與回測實驗（產出 results/tables/ 01~09 與 results/figures/ 01~07）
+uv run python src/run_experiments.py
+
+# 2. 產出 Top-4 策略資金流向與 2008/2020/2022 危機轉換圖（results/figures/08_*.png）
+uv run python src/plot_capital_flow.py
+
+# 3. （選用）從 Yahoo Finance 重新抓取最新收盤價更新 data/
 uv run python src/fetch_data.py
 
-# 2. 執行完整論文重現與回測實驗（產出 results/tables/ 與 results/figures/）
-uv run python src/run_experiments.py
+# 4. （選用）重新編譯 docs/ 白話指南 PDF（需安裝 Edge 或 Chrome 瀏覽器）
+uv run python src/build_pdf_guide.py
+```
+
+> **只想閱讀報告與結論？** 不必跑程式，直接打開 [`docs/Time_Series_Momentum_完整白話指南與回測報告.pdf`](docs/Time_Series_Momentum_完整白話指南與回測報告.pdf)、[`docs/paper_summary.md`](docs/paper_summary.md) 或 [`docs/backtest_report.md`](docs/backtest_report.md) 即可。
+
+### 3. 日後同步最新進度
+
+當遠端有新程式碼或報告更新時，在專案目錄執行：
+
+```bash
+git pull
+uv sync
 ```
 
 ---
